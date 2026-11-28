@@ -2,6 +2,9 @@
   "name": "intelligent-ml-studio-monorepo",
   "private": true,
   "version": "1.0.0",
+  "workspaces": [
+    "apps/frontend"
+  ],
   "scripts": {
     "dev": "npm --prefix apps/frontend run dev",
     "start": "npm --prefix apps/frontend run dev",

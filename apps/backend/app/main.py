@@ -34,12 +34,13 @@ async def lifespan(app: FastAPI):
         logger.warning(f"Database initialization deferred or skipped: {e}")
 
     # Start in-process background worker daemon thread for seamless task execution
-    if settings.ENV != "production":
+    import os
+    if settings.ENV != "production" or os.getenv("ENABLE_IN_PROCESS_WORKER", "true").lower() in ("true", "1"):
         import threading
         from app.tasks.worker import main as worker_main
         worker_thread = threading.Thread(target=worker_main, daemon=True, name="in-process-worker")
         worker_thread.start()
-        logger.info("Local background durable task worker daemon started.")
+        logger.info("Durable task background worker daemon started.")
 
     yield
 
@@ -240,5 +241,36 @@ def detailed_health_status(response: Response, db: Session = Depends(get_db)):
 
 app.include_router(health_router)
 app.include_router(health_router, prefix="/api/v1")
+
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+
+_CANDIDATE_DIST_DIRS = [
+    Path(__file__).resolve().parent.parent.parent / "apps" / "frontend" / "dist",
+    Path(__file__).resolve().parent.parent.parent.parent / "apps" / "frontend" / "dist",
+    Path(__file__).resolve().parent.parent / "dist",
+    Path("apps/frontend/dist"),
+    Path("frontend/dist"),
+    Path("dist"),
+]
+
+_frontend_dist = next((d.resolve() for d in _CANDIDATE_DIST_DIRS if (d / "index.html").exists()), None)
+
+if _frontend_dist:
+    logger.info(f"Mounted frontend static bundle from: {_frontend_dist}")
+    _assets_dir = _frontend_dist / "assets"
+    if _assets_dir.exists():
+        app.mount("/assets", StaticFiles(directory=str(_assets_dir)), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_spa(full_path: str):
+        if full_path.startswith("api") or full_path.startswith("health") or full_path.startswith("docs") or full_path.startswith("openapi.json"):
+            raise HTTPException(status_code=404, detail="Not Found")
+        target_file = _frontend_dist / full_path
+        if target_file.is_file():
+            return FileResponse(str(target_file))
+        return FileResponse(str(_frontend_dist / "index.html"))
+
 
 

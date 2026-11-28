@@ -19,3 +19,8 @@
 **/releases
 **/evidence
 **/benchmarks/results
+apps/backend/data/
+**/data/datasets
+**/data/models
+venv/
+.venv/

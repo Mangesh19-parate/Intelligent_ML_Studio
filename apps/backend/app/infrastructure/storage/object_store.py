@@ -156,11 +156,35 @@ class S3StorageService(StorageService):
         region_name: str | None = None,
         max_cache_bytes: int = 500 * 1024 * 1024,
     ) -> None:
-        self.bucket_name = bucket_name or settings.S3_BUCKET_NAME
-        self.endpoint_url = endpoint_url or settings.S3_ENDPOINT_URL
-        self.access_key_id = access_key_id or settings.S3_ACCESS_KEY_ID
-        self.secret_access_key = secret_access_key or settings.S3_SECRET_ACCESS_KEY
-        self.region_name = region_name or settings.S3_REGION_NAME
+        self.bucket_name = (
+            bucket_name
+            or os.getenv("BUCKET_NAME")
+            or os.getenv("S3_BUCKET")
+            or os.getenv("AWS_S3_BUCKET")
+            or settings.S3_BUCKET_NAME
+        )
+        self.endpoint_url = (
+            endpoint_url
+            or os.getenv("AWS_ENDPOINT_URL_S3")
+            or os.getenv("S3_ENDPOINT")
+            or settings.S3_ENDPOINT_URL
+        )
+        self.access_key_id = (
+            access_key_id
+            or os.getenv("AWS_ACCESS_KEY_ID")
+            or settings.S3_ACCESS_KEY_ID
+        )
+        self.secret_access_key = (
+            secret_access_key
+            or os.getenv("AWS_SECRET_ACCESS_KEY")
+            or settings.S3_SECRET_ACCESS_KEY
+        )
+        self.region_name = (
+            region_name
+            or os.getenv("AWS_REGION")
+            or os.getenv("S3_REGION")
+            or settings.S3_REGION_NAME
+        )
         self.max_cache_bytes = max_cache_bytes
         self._client = None
         self._cache_dir = Path(tempfile.gettempdir()) / "ml_studio_s3_cache"
@@ -170,7 +194,11 @@ class S3StorageService(StorageService):
         if self._client is None:
             try:
                 import boto3
-                kwargs = {"region_name": self.region_name}
+                from botocore.client import Config
+                kwargs = {
+                    "region_name": self.region_name,
+                    "config": Config(s3={"addressing_style": "path"})
+                }
                 if self.endpoint_url:
                     kwargs["endpoint_url"] = self.endpoint_url
                 if self.access_key_id and self.secret_access_key:

@@ -11,7 +11,7 @@ COPY apps/frontend ./
 RUN npm run build
 
 # Stage 2: Production Python Runtime
-FROM python:3.11-slim
+FROM python:3.12-slim
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \

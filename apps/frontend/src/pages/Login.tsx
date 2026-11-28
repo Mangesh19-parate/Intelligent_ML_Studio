@@ -144,19 +144,59 @@ export const Login: React.FC = () => {
     <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--color-bg)] transition-colors">
       <div className="w-full max-w-md bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl shadow-xl p-8 backdrop-blur-sm">
         {/* Logo & Header */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-6">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[var(--color-accent)] text-white shadow-lg shadow-indigo-500/20 mb-4">
             {is2FAPrompt ? <ShieldCheck className="w-6 h-6" /> : <Layers className="w-6 h-6" />}
           </div>
           <h1 className="text-2xl font-black tracking-tight text-[var(--color-text)]">
-            {is2FAPrompt ? 'Two-Factor Email Verification' : 'ML Studio'}
+            {is2FAPrompt
+              ? 'Two-Factor Email Verification'
+              : isRegister
+                ? 'Create ML Studio Account'
+                : 'Sign in to ML Studio'}
           </h1>
           <p className="text-xs text-[var(--color-text-muted)] mt-1">
             {is2FAPrompt
               ? `Enter the 6-digit verification code sent to ${maskedEmail || 'your email'}. No QR code needed.`
-              : 'Leakage-Controlled No-Code Tabular ML Platform'}
+              : isRegister
+                ? 'Register your account to access leakage-free tabular ML pipelines.'
+                : 'Leakage-Controlled No-Code Tabular ML Platform'}
           </p>
         </div>
+
+        {/* Mode Switcher Tabs */}
+        {!is2FAPrompt && (
+          <div className="flex rounded-xl bg-[var(--color-bg)] p-1 border border-[var(--color-border)] mb-6">
+            <button
+              type="button"
+              onClick={() => {
+                setIsRegister(false);
+                setError('');
+              }}
+              className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                !isRegister
+                  ? 'bg-[var(--color-surface)] text-[var(--color-text)] shadow-sm'
+                  : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsRegister(true);
+                setError('');
+              }}
+              className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                isRegister
+                  ? 'bg-[var(--color-surface)] text-[var(--color-text)] shadow-sm'
+                  : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
+              }`}
+            >
+              Register / Sign Up
+            </button>
+          </div>
+        )}
 
         {error && (
           <div className="mb-6 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center space-x-2.5">

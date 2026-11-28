@@ -1044,6 +1044,40 @@ export const LandingPage: React.FC = () => {
               </p>
             </div>
 
+            {/* Mode Switcher Tabs */}
+            {!is2FAPrompt && (
+              <div className="flex rounded-xl bg-[var(--color-bg)] p-1 border border-[var(--color-border)]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsRegister(false);
+                    setAuthError('');
+                  }}
+                  className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                    !isRegister
+                      ? 'bg-[var(--color-surface)] text-[var(--color-text)] shadow-sm'
+                      : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
+                  }`}
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsRegister(true);
+                    setAuthError('');
+                  }}
+                  className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                    isRegister
+                      ? 'bg-[var(--color-surface)] text-[var(--color-text)] shadow-sm'
+                      : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
+                  }`}
+                >
+                  Register / Sign Up
+                </button>
+              </div>
+            )}
+
             {/* Error Message */}
             {authError && (
               <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs flex items-center space-x-2">
@@ -1181,20 +1215,24 @@ export const LandingPage: React.FC = () => {
               </Button>
             </form>
 
-            {/* Dev Account Quick Fill Helper (dev mode only) */}
-            {import.meta.env.DEV && !is2FAPrompt && (
-              <div className="pt-2 border-t border-[var(--color-border)] flex items-center justify-between text-xs">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAuthEmail('dev@mlstudio.io');
-                    setAuthPassword('password123');
-                    setIsRegister(false);
-                  }}
-                  className="text-[11px] font-mono font-semibold text-[var(--color-accent)] hover:underline cursor-pointer"
-                >
-                  ⚡ Auto-fill Dev Account
-                </button>
+            {/* Auth Switcher & Dev Helper */}
+            {!is2FAPrompt && (
+              <div className="pt-3 border-t border-[var(--color-border)] flex items-center justify-between text-xs">
+                {import.meta.env.DEV ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthEmail('dev@mlstudio.io');
+                      setAuthPassword('password123');
+                      setIsRegister(false);
+                    }}
+                    className="text-[11px] font-mono font-semibold text-[var(--color-accent)] hover:underline cursor-pointer"
+                  >
+                    ⚡ Auto-fill Dev
+                  </button>
+                ) : (
+                  <span />
+                )}
 
                 <button
                   type="button"
@@ -1202,9 +1240,9 @@ export const LandingPage: React.FC = () => {
                     setIsRegister(!isRegister);
                     setAuthError('');
                   }}
-                  className="text-xs font-bold text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors cursor-pointer"
+                  className="text-xs font-bold text-[var(--color-accent)] hover:underline transition-colors cursor-pointer"
                 >
-                  {isRegister ? 'Already have an account? Sign In' : 'Need an account? Register'}
+                  {isRegister ? 'Already have an account? Sign In' : "Don't have an account? Register"}
                 </button>
               </div>
             )}
